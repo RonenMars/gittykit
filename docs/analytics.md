@@ -1,8 +1,15 @@
 # Analytics
 
-GA4 (`PUBLIC_GA_ID`, see `.env.example`), Vercel Analytics and Speed Insights load in production builds only.
-No consent banner exists yet; see the open decision in the PR notes.
-`track()` in `src/lib/analytics.ts` is a typed no-op outside production.
+GA4 (`PUBLIC_GA_ID`, see `.env.example`) loads in production builds only, and only after the visitor clicks Accept on the consent banner.
+Vercel Analytics and Speed Insights are cookieless, so they load in production without consent.
+
+## Consent
+
+- The banner (`src/components/Analytics.astro`) shows until the visitor chooses Accept or Decline.
+- The choice is stored in `localStorage` under `gitty-analytics-consent` (`granted` or `denied`).
+- With `denied` or no choice, `gtag.js` is never requested and `track()` is a no-op.
+- To change a choice, clear that key; there is no in-page preferences link yet.
+- `track()` in `src/lib/analytics.ts` is a typed no-op outside production or without consent.
 
 ## UTM convention
 
