@@ -14,6 +14,7 @@ export default defineConfig({
 			components: {
 				SiteTitle: './src/components/SiteTitle.astro',
 				Head: './src/components/Head.astro',
+				Footer: './src/components/Footer.astro',
 			},
 			head: [
 				{ tag: 'script', attrs: { src: '/a11y-widget.js', defer: true } },

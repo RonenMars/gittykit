@@ -8,7 +8,8 @@ Vercel Analytics and Speed Insights are cookieless, so they load in production w
 - The banner (`src/components/Analytics.astro`) shows until the visitor chooses Accept or Decline.
 - The choice is stored in `localStorage` under `gitty-analytics-consent` (`granted` or `denied`).
 - With `denied` or no choice, `gtag.js` is never requested and `track()` is a no-op.
-- To change a choice, clear that key; there is no in-page preferences link yet.
+- A "Cookie settings" button in the footer (landing page and docs) re-opens the banner, so withdrawing is as easy as accepting.
+- Decline sets `window['ga-disable-<ID>'] = true`, which stops an already-loaded `gtag.js` sending hits on the current page, and stores `denied` so GA does not mount on the next load.
 - `track()` in `src/lib/analytics.ts` is a typed no-op outside production or without consent.
 
 ## UTM convention

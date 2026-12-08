@@ -29,12 +29,19 @@ const enabled = import.meta.env.PROD;
         const choice = getConsent();
         if (choice === 'granted') loadGA(gaId);
         else if (choice === null) banner.hidden = false;
-        banner.addEventListener('click', (e) => {
-          const value = (e.target as Element).closest<HTMLElement>('[data-consent]')?.dataset.consent;
-          if (value !== 'granted' && value !== 'denied') return;
+        const apply = (value: 'granted' | 'denied') => {
           setConsent(value);
           banner.hidden = true;
+          // stops hits from an already-loaded gtag.js on this page; storage stops the next load
+          (window as any)[`ga-disable-${gaId}`] = value === 'denied';
           if (value === 'granted') loadGA(gaId);
+        };
+        banner.addEventListener('click', (e) => {
+          const value = (e.target as Element).closest<HTMLElement>('[data-consent]')?.dataset.consent;
+          if (value === 'granted' || value === 'denied') apply(value);
+        });
+        document.addEventListener('click', (e) => {
+          if ((e.target as Element).closest('[data-cookie-settings]')) banner.hidden = false;
         });
       }
 
