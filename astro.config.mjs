@@ -4,6 +4,7 @@ import starlight from '@astrojs/starlight';
 
 // https://astro.build/config
 export default defineConfig({
+	site: 'https://gittykit.dev',
 	redirects: {
 		'/docs': '/docs/overview',
 	},
@@ -12,6 +13,7 @@ export default defineConfig({
 			title: 'Gitty',
 			components: {
 				SiteTitle: './src/components/SiteTitle.astro',
+				Head: './src/components/Head.astro',
 			},
 			head: [
 				{ tag: 'script', attrs: { src: '/a11y-widget.js', defer: true } },

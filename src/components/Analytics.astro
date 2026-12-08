@@ -1,0 +1,38 @@
+---
+// Production-only: GA4 (PUBLIC_GA_ID), Vercel Analytics and Speed Insights, plus click tracking.
+const gaId = import.meta.env.PUBLIC_GA_ID;
+const enabled = import.meta.env.PROD;
+---
+{enabled && gaId && (
+  <>
+    <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>
+    <script is:inline define:vars={{ gaId }}>
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { dataLayer.push(arguments); };
+      gtag('js', new Date());
+      gtag('config', gaId);
+    </script>
+  </>
+)}
+{enabled && (
+  <script>
+    import { inject } from '@vercel/analytics';
+    import { injectSpeedInsights } from '@vercel/speed-insights';
+    import { track } from '../lib/analytics';
+
+    inject();
+    injectSpeedInsights();
+
+    document.addEventListener('click', (e) => {
+      const el = (e.target as Element).closest<HTMLElement>('a, button');
+      if (!el) return;
+      if (el.matches('.expressive-code .copy button') && /\.package\(url|swift package/.test(el.closest('.expressive-code')?.textContent ?? '')) {
+        track('install_command_copy', { source: location.pathname });
+      } else if (el instanceof HTMLAnchorElement && el.href.startsWith('https://github.com/RonenMars/Gitty')) {
+        track('github_click', { location: location.pathname });
+      } else if (el.matches('.btn-primary')) {
+        track('cta_click', { label: el.textContent?.trim() ?? '', location: location.pathname });
+      }
+    });
+  </script>
+)}
