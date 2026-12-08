@@ -1,0 +1,79 @@
+---
+// Production-only. Vercel Analytics and Speed Insights are cookieless and always on.
+// GA4 (PUBLIC_GA_ID) loads only after the visitor accepts the consent banner.
+const gaId = import.meta.env.PUBLIC_GA_ID;
+const enabled = import.meta.env.PROD;
+---
+{enabled && (
+  <>
+    {gaId && (
+      <div id="consent-banner" data-ga-id={gaId} role="region" aria-label="Analytics consent" hidden>
+        <p>We use Google Analytics to understand how the docs are used. It sets cookies only if you accept.</p>
+        <div class="consent-actions">
+          <button type="button" data-consent="denied">Decline</button>
+          <button type="button" data-consent="granted" class="consent-accept">Accept</button>
+        </div>
+      </div>
+    )}
+    <script>
+      import { inject } from '@vercel/analytics';
+      import { injectSpeedInsights } from '@vercel/speed-insights';
+      import { track, getConsent, setConsent, loadGA } from '../lib/analytics';
+
+      inject();
+      injectSpeedInsights();
+
+      const banner = document.getElementById('consent-banner');
+      const gaId = banner?.dataset.gaId;
+      if (banner && gaId) {
+        const choice = getConsent();
+        if (choice === 'granted') loadGA(gaId);
+        else if (choice === null) banner.hidden = false;
+        const apply = (value: 'granted' | 'denied') => {
+          setConsent(value);
+          banner.hidden = true;
+          // stops hits from an already-loaded gtag.js on this page; storage stops the next load
+          (window as any)[`ga-disable-${gaId}`] = value === 'denied';
+          if (value === 'granted') loadGA(gaId);
+        };
+        banner.addEventListener('click', (e) => {
+          const value = (e.target as Element).closest<HTMLElement>('[data-consent]')?.dataset.consent;
+          if (value === 'granted' || value === 'denied') apply(value);
+        });
+        document.addEventListener('click', (e) => {
+          if ((e.target as Element).closest('[data-cookie-settings]')) banner.hidden = false;
+        });
+      }
+
+      document.addEventListener('click', (e) => {
+        const el = (e.target as Element).closest<HTMLElement>('a, button');
+        if (!el) return;
+        if (el.matches('.expressive-code .copy button') && /\.package\(url|swift package/.test(el.closest('.expressive-code')?.textContent ?? '')) {
+          track('install_command_copy', { source: location.pathname });
+        } else if (el instanceof HTMLAnchorElement && el.href.startsWith('https://github.com/RonenMars/Gitty')) {
+          track('github_click', { location: location.pathname });
+        } else if (el.matches('.btn-primary')) {
+          track('cta_click', { label: el.textContent?.trim() ?? '', location: location.pathname });
+        }
+      });
+    </script>
+    <style is:global>
+      #consent-banner {
+        position: fixed; inset: auto 1rem 1rem 1rem; max-width: 34rem; margin-inline: auto; z-index: 1000;
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem;
+        padding: 0.875rem 1rem; background: #1c2128; color: #e6edf3; border: 1px solid #30363d; border-radius: 8px;
+        font: 0.875rem/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; box-shadow: 0 8px 24px rgba(0,0,0,.4);
+      }
+      #consent-banner[hidden] { display: none; }
+      #consent-banner p { margin: 0; flex: 1 1 14rem; }
+      #consent-banner .consent-actions { display: flex; gap: 0.5rem; }
+      #consent-banner button {
+        font: inherit; font-weight: 600; padding: 0.4rem 0.9rem; border-radius: 6px; cursor: pointer;
+        background: transparent; color: #e6edf3; border: 1px solid #30363d;
+      }
+      #consent-banner button:hover { border-color: #fff; }
+      #consent-banner .consent-accept { background: #f97316; border-color: #f97316; color: #fff; }
+      #consent-banner button:focus-visible { outline: 2px solid #f97316; outline-offset: 2px; }
+    </style>
+  </>
+)}

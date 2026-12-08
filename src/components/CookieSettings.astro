@@ -1,0 +1,12 @@
+---
+// Re-opens the consent banner. Rendered only where the banner exists.
+const show = import.meta.env.PROD && import.meta.env.PUBLIC_GA_ID;
+---
+{show && <button type="button" data-cookie-settings>Cookie settings</button>}
+<style is:global>
+  [data-cookie-settings] {
+    font: inherit; color: inherit; background: none; border: 0; padding: 0;
+    text-decoration: underline; cursor: pointer;
+  }
+  [data-cookie-settings]:hover { color: #f97316; }
+</style>
