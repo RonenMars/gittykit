@@ -39,6 +39,10 @@ targets: [
 ]
 ```
 
+## Releases
+
+Prefer a tagged build? Download the [latest release](https://github.com/RonenMars/Gitty/releases/latest) from GitHub.
+
 ## Import
 
 ```swift

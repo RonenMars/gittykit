@@ -32,5 +32,5 @@ Example: `https://gittykit.dev/?utm_source=github&utm_medium=readme&utm_campaign
 | `cta_click` | `label`, `location` | `.btn-primary` clicked (Get Started, Read the Docs) | yes |
 | `github_click` | `location` | Link to `github.com/RonenMars/Gitty` clicked | yes |
 | `install_command_copy` | `source` | Copy button on a code block containing `.package(url` or `swift package` (docs pages) | yes |
-| `docs_search` | `query` | Search submitted | no, Starlight's Pagefind UI has no hook; add when the search component is overridden |
-| `download_click` | `target` | Download link clicked | no, the site has no download links yet |
+| `docs_search` | `query_length` | Search input, 1 s after the last keystroke, 2+ characters; length only, never the text (delegated `input` listener on Pagefind's input) | yes |
+| `download_click` | `target` | Link to `github.com/RonenMars/Gitty/releases/latest` clicked (Installation page, `latest_release`). Checked before `github_click`, so it is not double counted. | yes |
