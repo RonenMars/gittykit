@@ -25,10 +25,10 @@ let commit = try repo.commit(message: "feat: add login", author: author)
 
 // Merge a branch and handle the result
 switch try repo.merge(branch: branch) {
-case .fastForward(let c): print("Fast-forwarded to", c.oid.shortString)
-case .merged(let c):      print("Merged:", c.oid.shortString)
+case .upToDate:            print("Already up to date.")
+case .fastForward(let c):  print("Fast-forwarded to", c.id.abbreviated)
+case .merged:              try repo.commit(message: "Merge branch", author: author)
 case .conflict(let files): print("Conflicts:", files.map(\.path))
-default: break
 }`;
 ---
 <html lang="en">
@@ -59,7 +59,7 @@ default: break
   <main id="main-content">
 
   <section class="hero">
-    <div class="badge">SPM-native &middot; iOS &amp; macOS &middot; libgit2</div>
+    <div class="badge">SPM-native &middot; iOS 15+ &middot; macOS 12+ &middot; MIT</div>
     <h1>Async-first <em>Git</em><br />for Swift</h1>
     <p class="hero-sub">
       A modern, type-safe libgit2 wrapper. Branches, commits, diffs, merge, rebase, stash &mdash; all with a clean Swift API.
@@ -95,7 +95,7 @@ default: break
       <div class="feature-card">
         <div class="feature-icon" aria-hidden="true">&#128230;</div>
         <h3>Zero dependencies</h3>
-        <p>Bundles libgit2 as a pure SPM package. No Homebrew, no CMake, no system setup required.</p>
+        <p>No Homebrew, no CMake, no system setup. libgit2 is bundled directly via SPM.</p>
       </div>
       <div class="feature-card">
         <div class="feature-icon" aria-hidden="true">&#128274;</div>
