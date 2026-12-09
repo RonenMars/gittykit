@@ -45,11 +45,24 @@ const enabled = import.meta.env.PROD;
         });
       }
 
+      // Starlight's Pagefind UI has no hook: report a search once typing settles, length only, never the text.
+      let searchTimer: number | undefined;
+      document.addEventListener('input', (e) => {
+        const input = e.target as HTMLInputElement;
+        if (!input.matches?.('.pagefind-ui__search-input')) return;
+        clearTimeout(searchTimer);
+        const length = input.value.length;
+        if (length < 2) return;
+        searchTimer = window.setTimeout(() => track('docs_search', { query_length: length }), 1000);
+      });
+
       document.addEventListener('click', (e) => {
         const el = (e.target as Element).closest<HTMLElement>('a, button');
         if (!el) return;
         if (el.matches('.expressive-code .copy button') && /\.package\(url|swift package/.test(el.closest('.expressive-code')?.textContent ?? '')) {
           track('install_command_copy', { source: location.pathname });
+        } else if (el instanceof HTMLAnchorElement && el.href.startsWith('https://github.com/RonenMars/Gitty/releases/latest')) {
+          track('download_click', { target: 'latest_release' });
         } else if (el instanceof HTMLAnchorElement && el.href.startsWith('https://github.com/RonenMars/Gitty')) {
           track('github_click', { location: location.pathname });
         } else if (el.matches('.btn-primary')) {

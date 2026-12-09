@@ -1,7 +1,7 @@
 export type AnalyticsEvents = {
 	cta_click: { label: string; location: string };
 	install_command_copy: { source: string };
-	docs_search: { query: string };
+	docs_search: { query_length: number };
 	github_click: { location: string };
 	download_click: { target: string };
 };
